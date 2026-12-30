@@ -3,7 +3,7 @@ import requests
 from dotenv import load_dotenv
 load_dotenv()
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
-ID_VIDEO = "mU6pfiw9_kc"
+ID_VIDEO = "Aq5WXmQQooo"
 r = requests.get("https://www.googleapis.com/youtube/v3/videos", params={"part": "snippet,statistics,contentDetails", "id":ID_VIDEO, "key":YOUTUBE_API_KEY})
 print(r.status_code)
 dati = r.json()
