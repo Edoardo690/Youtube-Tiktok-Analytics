@@ -1,30 +1,39 @@
 import requests
+import sys
 import os
 from dotenv import load_dotenv
 import sqlite3
 import datetime
+def chiedi_a_youtube(indirizzo, parametri):
+    try:
+        r = requests.get(indirizzo, params=parametri, timeout=30)
+        dati = r.json()
+    except requests.exceptions.RequestException:
+        print("Errore: YouTube non raggiungibile o risposta non valida")
+        sys.exit(1)
+
+    if r.status_code != 200:
+        print("Errore", r.status_code, dati["error"]["message"])
+        sys.exit(1)
+
+    return dati
 load_dotenv()
 YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
 CHANNEL_ID = os.getenv("CHANNEL_ID")
 conn = sqlite3.connect("statistiche.db")
-r = requests.get("https://www.googleapis.com/youtube/v3/channels", params={"part":"contentDetails","id":CHANNEL_ID,"key":YOUTUBE_API_KEY})
-print(r.status_code)
-dati = r.json()
+dati = chiedi_a_youtube("https://www.googleapis.com/youtube/v3/channels", {"part":"contentDetails","id":CHANNEL_ID,"key":YOUTUBE_API_KEY})
 canale = dati['items'][0]
 uploads = canale['contentDetails']['relatedPlaylists']['uploads']
-print(uploads)
-r = requests.get("https://www.googleapis.com/youtube/v3/playlistItems", params={"part":"contentDetails","playlistId":uploads,"maxResults":50,"key":YOUTUBE_API_KEY})
-print(r.status_code)
+
+dati = chiedi_a_youtube("https://www.googleapis.com/youtube/v3/playlistItems", {"part":"contentDetails","playlistId":uploads,"maxResults":50,"key":YOUTUBE_API_KEY})
 video_lista_codice = []
-dati = r.json()
+
 for dato_video in dati['items']:
     video_lista_codice.append(dato_video['contentDetails']['videoId'])
 print(f"{video_lista_codice}\nLunghezza = {len(video_lista_codice)}")
 print(f"\n{dati.get('nextPageToken')}")
 string_id_video = ",".join(video_lista_codice)
-r = requests.get("https://www.googleapis.com/youtube/v3/videos", params={"part": "snippet,statistics,contentDetails", "id":string_id_video, "key":YOUTUBE_API_KEY})
-print(r.status_code)
-dati = r.json()
+dati = chiedi_a_youtube("https://www.googleapis.com/youtube/v3/videos", {"part": "snippet,statistics,contentDetails", "id":string_id_video, "key":YOUTUBE_API_KEY})
 video_canale = []
 for video in dati['items']:
     dizionario_video = {'id': video['id'], 'titolo':video['snippet']['title'], 'pubblicato_il':video['snippet']['publishedAt'],
