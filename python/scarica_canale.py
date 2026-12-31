@@ -41,7 +41,7 @@ for video in dati['items']:
                         'commenti':int(video['statistics'].get("commentCount", 0))}
     video_canale.append(dizionario_video)
 data_rilevazione = datetime.datetime.now()
-data_rilevazione = data_rilevazione.strftime("%Y-%m-%d")
+data_rilevazione = data_rilevazione.strftime("%Y-%m-%d %H:00")
 for video in video_canale:
     conn.execute("""INSERT INTO video (id, piattaforma, titolo, pubblicato_il, durata) VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT (id, piattaforma) DO UPDATE SET titolo = excluded.titolo, durata = excluded.durata """,
