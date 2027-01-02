@@ -4,3 +4,4 @@ venv/
 __pycache__/
 dati/
 tiktok.csv
+token_tiktok.json
