@@ -33,5 +33,13 @@ conn.execute("""
         PRIMARY KEY (data, id_video)
     )
 """)
+conn.execute("""
+    CREATE TABLE IF NOT EXISTS curva (
+        id_video TEXT NOT NULL,
+        punto FLOAT,
+        quota_che_guarda FLOAT,
+        PRIMARY KEY (id_video, punto)
+    )
+""")
 conn.commit()
 conn.close()
