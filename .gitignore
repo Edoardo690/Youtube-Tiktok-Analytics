@@ -5,3 +5,4 @@ __pycache__/
 dati/
 tiktok.csv
 token_tiktok.json
+token_tiktok.json.tmp
